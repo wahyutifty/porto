@@ -23,8 +23,8 @@ export default function AdminPortfolio() {
 
   const fetchCategories = async () => {
     try {
-      // Ambil kategori dari Core Competencies (services type=skill)
-      const { data } = await supabase.from("services").select("name").eq("type", "skill").order("sort_order");
+      // Ambil kategori dari Core Competencies (services type=skill atau null)
+      const { data } = await supabase.from("services").select("name").or('type.eq.skill,type.is.null').order("sort_order");
       if (data) setCategories(data.map((c: any) => c.name));
     } catch (_) {}
   };
@@ -44,8 +44,13 @@ export default function AdminPortfolio() {
   };
 
   const handleDeleteCategory = async (name: string) => {
-    await supabase.from("services").delete().eq("name", name).eq("type", "skill");
-    setCategories(prev => prev.filter(c => c !== name));
+    try {
+      const { error } = await supabase.from("services").delete().eq("name", name).or("type.eq.skill,type.is.null");
+      if (error) throw error;
+      setCategories(prev => prev.filter(c => c !== name));
+    } catch (e: any) {
+      alert("Gagal menghapus kategori: " + e.message);
+    }
   };
 
   const fetchItems = async () => {

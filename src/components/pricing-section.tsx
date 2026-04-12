@@ -34,7 +34,7 @@ export function PricingSection() {
   if (plans.length === 0) return null;
 
   const getWaLink = (planName: string) =>
-    `https://wa.me/${waNumber}?text=${encodeURIComponent(`${defaultMsg} (Paket: ${planName})`)}`;
+    `https://wa.me/${waNumber}?text=${encodeURIComponent(`${defaultMsg} (Service Plan: ${planName})`)}`;
 
 
   const containerRef = useRef<HTMLElement>(null);

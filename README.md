@@ -1,127 +1,76 @@
-# 🚀 Porto - Premium Next.js Portfolio Template
+# Premium Cinematic Bento Portfolio 🎬✨
 
-Selamat datang di sekuel Portofolio Modern kelas dunia yang dibangun dengan `Next.js 14`, `Tailwind CSS`, `Framer Motion`, dan ditenagai oleh `Supabase` sebagai backend + CMS (Sistem Manajemen Konten/Admin Panel).
+A high-end, premium portfolio template designed for Creative Directors, Motion Designers, and Developers. Built with **Next.js 16**, **Supabase**, **Framer Motion**, and **Lenis Smooth Scroll**.
 
-## ✨ Fitur Unggulan
-- **Desain Premium**: Tampilan _dark mode/monochrome_ modern dengan interaksi sinematik (_micro-animations_ & _parallax_).
-- **Mobile First**: Optimal di semua ukuran layar mulai dari *mobile* hingga *ultra-wide*.
-- **Admin Dashboard**: Terintegrasi panel CMS untuk mengubah seluruh isi website secara *real-time* (Bebas edit profil, riwayat kerja, project, harga, sampai *software tools* tanpa ngoding lagi!).
-- **Bilingual (2 Bahasa)**: Fitur switch bahasa otomatis antara Bahasa Indonesia (ID) & English (EN) yang rapi.
-- **Floating WhatsApp**: *Call-to-Action* terintegrasi nomor WA otomatis yang selalu merespon kapan pun visitor tertarik menggunakan jasa Anda.
-- **Dark Mode Switch**: Support konversi tampilan *Light/Dark Mode* yang sangat *smooth*.
+![Portfolio Preview](public/og-image.jpg)
+
+## 💎 Features
+- **Dynamic Bento Grid:** Masonry-style layout that adapts to any image orientation.
+- **Cinematic Overlays:** Browser frames, Instagram-style feeds, and dynamic video players.
+- **Admin Dashboard:** Secure portal to manage projects, resume, services, testimonials, and FAQs.
+- **International Ready:** Fully localized in English for a global audience.
+- **Advanced UX:** Custom magic cursor and ultra-smooth Lenis scrolling.
+- **Supabase Integration:** Real-time data and secure authentication with Row Level Security (RLS).
+- **SEO Optimized:** Built with industry best practices for search engine visibility.
+
+## 🚀 Tech Stack
+- **Frontend:** Next.js 16 (App Router), Tailwind CSS, Framer Motion.
+- **Backend:** Supabase (Auth, DB, Storage).
+- **Animations:** Lenis (Smooth Scroll), Lucide Icons.
 
 ---
 
-## 💻 Panduan Instalasi (Untuk Pembeli / Klien)
+## 🛠️ Getting Started
 
-Jika Anda membeli template ini, berikut adalah cara mengaktifkannya di PC maupun hosting/Vercel:
+### 1. Prerequisites
+- Node.js (v18 or higher)
+- A Supabase account (Free tier works great!)
 
-### 1. Buat Project Supabase (Datar / CMS Panel)
-1. Buka [Supabase.com](https://supabase.com/) dan buat project baru.
-2. Ke menu **SQL Editor**, jalankan script ini secara utuh untuk men-*generate* kerangka databasenya:
-
-```sql
--- 1. Tabel Profile
-create table profile (
-  id uuid default gen_random_uuid() primary key,
-  name text,
-  tagline text,
-  bio text,
-  whatsapp_number text,
-  instagram text,
-  twitter text,
-  github text,
-  linkedin text,
-  cv_url text,
-  avatar_url text,
-  availability_status text default 'Available for Work',
-  updated_at timestamp with time zone default timezone('utc', now())
-);
-
--- 2. Tabel Services (Bisa berisi pricing / skill)
-create table services (
-  id uuid default gen_random_uuid() primary key,
-  type text not null, -- 'pricing' atau 'skill'
-  name text not null,
-  price text,
-  features jsonb, -- array of strings for pricing
-  button_text text default 'Inquire Now',
-  is_popular boolean default false,
-  sort_order int default 0
-);
-
--- 3. Tabel Projects
-create table projects (
-  id uuid default gen_random_uuid() primary key,
-  title text not null,
-  category text not null,
-  client text,
-  year text,
-  description text,
-  media_url text,
-  media_type text default 'image', -- 'image' | 'video' | 'youtube_embed' | 'link'
-  action_link text,
-  sort_order int default 0,
-  created_at timestamp with time zone default timezone('utc', now())
-);
-
--- 4. Tabel Experiences
-create table experiences (
-  id uuid default gen_random_uuid() primary key,
-  type text not null, -- 'work' atau 'education'
-  company_or_school text not null,
-  role_or_degree text not null,
-  year_range text not null,
-  sort_order int default 0
-);
-
--- 5. Tabel Software Tools
-create table software_tools (
-  id uuid default gen_random_uuid() primary key,
-  name text not null,
-  logo_url text default '',
-  sort_order int default 0,
-  created_at timestamp with time zone default timezone('utc', now())
-);
-
--- 6. Insert dummy profile (wajib ada 1 row)
-insert into profile (name) values ('Nama Anda');
-```
-
-3. Pada menu Supabase **Storage**, buat kategori *bucket* bernama **`portfolio_media`** agar CMS bisa mengunggah cover project dan logo profil. Pastikan bucket ini di setting **Public**.
-
-### 2. Hubungkan Kode dengan Supabase Anda
-1. Buka folder template (file kode web ini).
-2. Buat file baru bernama `.env.local` pada folder *root* proyek.
-3. Buka menu **Project Settings -> API** di Supabase, lalu salin URL & Anon Key ke file tersebut:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://[ID_PROJECT_ANDA].supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJh.....[PANJANG_SEKALI]....
-NEXT_PUBLIC_DEFAULT_MESSAGE=Halo, saya tertarik bekerjasama dengan Anda.
-```
-
-### 3. Jalankan Website Secara Lokal (Development)
-Pastikan `Node.js` terbaru sudah terinstal di PC. Buka Terminal pada folder project:
-
+### 2. Installation
 ```bash
+# Clone the repository
+git clone your-repo-url
+
+# Install dependencies
 npm install
+```
+
+### 3. Database Setup (Supabase)
+1. Go to your **Supabase Dashboard** and create a new project.
+2. Open the **SQL Editor** in Supabase.
+3. Copy the contents of `sql_update.sql` from this project and run it.
+4. This will create all necessary tables and security policies.
+
+### 4. Environment Variables
+Create a file named `.env.local` in the root directory and copy the values from `.env.example`:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 5. Run the Project
+```bash
 npm run dev
 ```
 
-Buka URL `http://localhost:3000` di dalam *browser*.
-Untuk masuk ke konfigurasi konten Anda, buka URL: `http://localhost:3000/admin`.
+---
 
-### 4. Deploy Final ke Vercel (Gratis & Gampang)
-1. Unggah *repository* folder ini ke akun GitHub.
-2. Singgah & Login ke [Vercel](https://vercel.com).
-3. Buat Proyek Baru (**Add New -> Project**).
-4. _Import_ Repository Github tersebut.
-5. Masuk ke opsi **Environment Variables**, pindahkan ketiga setelan `NEXT_PUBLIC_*` layaknya di poin nomor 2 tadi.
-6. Klik tanda ajaib **Deploy**! ✨
-
-> *Peringatan: Template ini mengamankan rahasiamu. File `.env.local` yang berisi kunci rahasia tidak akan ikut tersebar (telah digembok oleh pengaturan `.gitignore`). Klienmu hanya akan mendapat susunan kode bersihnya.*
+## 🔒 Security (RLS)
+This template comes with built-in **Row Level Security**.
+- **Public:** Can view all portfolio items, services, and profile info.
+- **Authenticated (Admin):** Full access to Create, Update, and Delete data.
 
 ---
 
-*Hak Cipta / Lisensi Komersial berlaku atas pembelian template portofolio agensi ini.*
+## 📦 Deployment
+Deploying to **Vercel** is highly recommended:
+1. Connect your GitHub repository to Vercel.
+2. Add the environment variables in the Vercel dashboard.
+3. Hit Deploy!
+
+---
+
+## 🤝 Support
+If you have any questions or need custom development, feel free to reach out via WhatsApp (link in footer).
+
+*Created with ❤️ by Porto Creative Studio.*

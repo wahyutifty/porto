@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { PlayCircle, ArrowUpRight, Loader2, Layers, X, ExternalLink, FileText, Link as LinkIcon, Volume2, VolumeX } from "lucide-react";
+import { PlayCircle, ArrowUpRight, Loader2, Layers, X, ExternalLink, FileText, Link as LinkIcon, Volume2, VolumeX, Heart, MessageCircle, Send } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useLang } from "@/lib/lang";
 
@@ -30,12 +30,12 @@ function toYoutubeEmbedUrl(url: string): string {
   if (!url) return "";
   // Tangani youtu.be/ID
   const shortMatch = url.match(/youtu\.be\/([^?&]+)/);
-  if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=1`;
+  if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=1&mute=1`;
   // Tangani youtube.com/watch?v=ID
   const longMatch = url.match(/[?&]v=([^&]+)/);
-  if (longMatch) return `https://www.youtube.com/embed/${longMatch[1]}?autoplay=1`;
+  if (longMatch) return `https://www.youtube.com/embed/${longMatch[1]}?autoplay=1&mute=1`;
   // Jika sudah embed URL, tambahkan autoplay
-  if (url.includes("/embed/")) return url.includes("autoplay") ? url : url + "?autoplay=1";
+  if (url.includes("/embed/")) return url.includes("autoplay") ? url : url + "?autoplay=1&mute=1";
   return url;
 }
 
@@ -165,6 +165,7 @@ function VideoModal({ project, onClose }: { project: any; onClose: () => void })
 
 // ── Project Card ──────────────────────────────────────────────
 function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPlay: (p: any) => void }) {
+  const { t } = useLang();
   const isWide = idx === 2;
   const frameType = project.frame_type || "clean_minimal";
   const isVideo = project.media_type === "video" || project.media_type === "youtube_embed";
@@ -177,19 +178,23 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
     }
   };
 
+  // Define top/bottom offsets for each frame to avoid cropping
+  let paddingTop = "pt-0";
+  let paddingBottom = "pb-0";
+
+  if (frameType === "desktop_browser") paddingTop = "pt-10";
+  if (frameType === "square_feed") { paddingTop = "pt-14"; paddingBottom = "pb-12 text-black bg-white"; }
+  if (frameType === "video_player" || isVideo) { paddingTop = "pt-10"; paddingBottom = "pb-12"; }
+  if (frameType === "document_reader") paddingTop = "pt-12";
+
   return (
     <motion.div
       whileHover={{ y: -8 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
       onClick={handleClick}
-      className={`relative overflow-hidden group rounded-2xl elegant-border elegant-shadow min-h-[350px] ${isVideo ? "cursor-pointer" : project.action_link ? "cursor-pointer" : "cursor-default"} ${isWide ? "sm:col-span-2 min-h-[400px]" : ""} bg-zinc-800`}
+      className={`relative overflow-hidden group rounded-2xl elegant-border elegant-shadow h-auto ${frameType === "square_feed" ? "bg-white" : "bg-zinc-800"} ${isVideo ? "cursor-pointer" : project.action_link ? "cursor-pointer" : "cursor-default"} ${isWide ? "sm:col-span-2" : ""}`}
     >
-      {/* Thumbnail */}
-      {project.thumbnail_url && (
-        <img src={project.thumbnail_url} alt={project.title} className="absolute inset-0 w-full h-full object-cover" />
-      )}
-
-      {/* ── Frame Decorators ── */}
+      {/* ── Frame Headers ── */}
 
       {/* Browser frame */}
       {frameType === "desktop_browser" && (
@@ -203,27 +208,48 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
 
       {/* Instagram/feed frame */}
       {frameType === "square_feed" && (
-        <>
-          <div className="absolute top-0 w-full h-14 bg-white/95 backdrop-blur-md flex items-center justify-between px-4 border-b border-black/10 z-10">
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-500 p-[2px]">
-                <div className="w-full h-full bg-white rounded-full" />
+        <div className="absolute top-0 w-full h-14 bg-white/95 backdrop-blur-md flex items-center justify-between px-4 border-b border-black/10 z-10 group-hover:opacity-0 transition-opacity duration-300">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-500 p-[2px]">
+              <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
+                <div className="w-[85%] h-[85%] rounded-full bg-zinc-100" />
               </div>
-              <span className="text-black font-semibold text-sm">@feed</span>
             </div>
-            <div className="flex flex-col gap-1">
-              {[0, 1, 2].map(i => <div key={i} className="w-1 h-1 bg-black/40 rounded-full" />)}
-            </div>
+            <span className="text-black font-semibold text-sm">@feed</span>
           </div>
-          <div className="absolute bottom-0 w-full h-12 bg-white/95 backdrop-blur-md flex items-center px-4 gap-4 border-t border-black/10 z-10 group-hover:opacity-0 transition-opacity">
-            <div className="w-5 h-5 border-[1.5px] border-black rounded-full" />
-            <div className="w-5 h-5 border-[1.5px] border-black rounded-full" />
-            <div className="w-5 h-5 border-[1.5px] border-black" />
+          <div className="flex flex-col gap-1">
+            {[0, 1, 2].map(i => <div key={i} className="w-1 h-1 bg-black/40 rounded-full" />)}
           </div>
-        </>
+        </div>
       )}
 
-      {/* Document frame */}
+      {/* Thumbnail / Main Image (DYNAMIC HEIGHT) */}
+      <div className={`w-full ${paddingTop} ${paddingBottom} relative`}>
+        {project.thumbnail_url ? (
+          <img 
+            src={project.thumbnail_url} 
+            alt={project.title} 
+            className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02] block" 
+          />
+        ) : (
+          <div className="w-full aspect-video bg-zinc-800 flex items-center justify-center">
+             <Layers className="h-10 w-10 text-white/10" />
+          </div>
+        )}
+      </div>
+
+      {/* ── Frame Footers ── */}
+
+      {/* Instagram/feed footer */}
+      {frameType === "square_feed" && (
+        <div className="absolute bottom-0 w-full h-12 bg-white/95 backdrop-blur-md flex items-center px-4 gap-4 border-t border-black/10 z-10 group-hover:opacity-0 transition-opacity duration-300">
+          <Heart className="h-5 w-5 text-black" />
+          <MessageCircle className="h-5 w-5 text-black" />
+          <Send className="h-5 w-5 text-black" />
+        </div>
+      )}
+
+      {/* Document frame header (as footer here for layout) */}
       {frameType === "document_reader" && (
         <div className="absolute top-0 w-full h-12 bg-white/90 backdrop-blur-md flex items-center px-6 border-b border-black/10 z-10 gap-3">
           <FileText className="h-4 w-4 text-black/40" />
@@ -244,10 +270,9 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
         </div>
       )}
 
-      {/* ── VIDEO FRAME (video_player atau media_type video) ── */}
+      {/* ── VIDEO FRAME indicators ── */}
       {(frameType === "video_player" || isVideo) && (
         <>
-          {/* Top bar sinematik */}
           <div className="absolute top-0 w-full h-10 bg-black/80 backdrop-blur-md flex items-center px-5 border-b border-white/10 z-10 gap-3">
             <div className="flex gap-1.5">
               <div className="w-3 h-3 rounded-full bg-red-500/80" />
@@ -260,7 +285,6 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
             </span>
           </div>
 
-          {/* Progress bar (hilang saat hover) */}
           <div className="absolute inset-x-0 bottom-0 bg-black/70 backdrop-blur-md px-5 py-3 z-10 group-hover:opacity-0 transition-opacity duration-300 border-t border-white/10">
             <div className="flex items-center gap-4">
               <PlayCircle className="text-white h-5 w-5 fill-white shrink-0" />
@@ -272,16 +296,15 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
             </div>
           </div>
 
-          {/* BIG play button (hilang saat hover — hover menampilkan overlay actions) */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none group-hover:opacity-0 transition-opacity duration-300 z-10">
-            <div className="w-20 h-20 bg-black/40 backdrop-blur-xl rounded-full flex items-center justify-center border-2 border-white/30 shadow-2xl">
-              <PlayCircle className="text-white h-10 w-10 ml-1" />
+            <div className="w-20 h-20 bg-black/40 backdrop-blur-xl rounded-full flex items-center justify-center border-2 border-white/30 shadow-2xl shadow-black/50">
+              <PlayCircle className="text-white h-10 w-10 ml-1 fill-white/20" />
             </div>
           </div>
         </>
       )}
 
-      {/* ── Hover overlay selalu ada ── */}
+      {/* ── Hover overlay ── */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20 flex flex-col justify-end p-6">
         <div className="translate-y-8 group-hover:translate-y-0 transition-transform duration-500 ease-out flex justify-between items-end">
           <div>
@@ -294,7 +317,7 @@ function ProjectCard({ project, idx, onPlay }: { project: any; idx: number; onPl
           </div>
         </div>
         {isVideo && (
-          <p className="mt-2 text-white/40 text-xs">Klik untuk memutar video</p>
+          <p className="mt-2 text-white/40 text-xs">{t("portfolio_click_play")}</p>
         )}
       </div>
     </motion.div>

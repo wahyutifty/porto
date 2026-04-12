@@ -2,30 +2,70 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutDashboard, Image as ImageIcon, Briefcase, FileText, Settings, Menu, X, User, Monitor } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LayoutDashboard, Image as ImageIcon, Briefcase, FileText, Settings, Menu, X, Monitor, LogOut, Loader2, MessageCircle, HelpCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profile, setProfile] = useState<any>({ name: "", avatar_url: "" });
+  const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    async function fetchProfile() {
-      const { data } = await supabase.from("profile").select("name, avatar_url").limit(1).single();
-      if (data) setProfile(data);
+    async function checkAuthAndProfile() {
+      // 1. Check if user is logged in
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session && pathname !== "/admin/login") {
+        router.push("/admin/login");
+        return;
+      }
+
+      if (session) {
+        setAuthorized(true);
+        // 2. Fetch profile if authorized
+        const { data } = await supabase.from("profile").select("name, avatar_url").limit(1).single();
+        if (data) setProfile(data);
+      } else if (pathname === "/admin/login") {
+        setAuthorized(true); // Let them see the login page
+      }
+
+      setLoading(false);
     }
-    fetchProfile();
-  }, []);
+    
+    checkAuthAndProfile();
+  }, [pathname, router]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push("/admin/login");
+  };
+
+  if (loading) {
+    return (
+      <div className="h-screen bg-stone-950 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+      </div>
+    );
+  }
+
+  // If we are on login page, just show children without layout
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
 
   const menu = [
     { name: "Dashboard", href: "/admin", icon: <LayoutDashboard className="h-5 w-5" /> },
     { name: "Portfolio", href: "/admin/portfolio", icon: <ImageIcon className="h-5 w-5" /> },
+    { name: "Feedbacks", href: "/admin/testimonials", icon: <MessageCircle className="h-5 w-5" /> },
+    { name: "FAQ Section", href: "/admin/faqs", icon: <HelpCircle className="h-5 w-5" /> },
     { name: "Resume/CV", href: "/admin/resume", icon: <FileText className="h-5 w-5" /> },
-    { name: "Services & Pricing", href: "/admin/services", icon: <Briefcase className="h-5 w-5" /> },
+    { name: "Services", href: "/admin/services", icon: <Briefcase className="h-5 w-5" /> },
     { name: "Software Tools", href: "/admin/software", icon: <Monitor className="h-5 w-5" /> },
-    { name: "Settings & Profile", href: "/admin/profile", icon: <Settings className="h-5 w-5" /> },
+    { name: "Settings", href: "/admin/profile", icon: <Settings className="h-5 w-5" /> },
   ];
 
   const initials = profile.name
@@ -72,10 +112,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         })}
       </nav>
 
-      <div className="p-4 border-t border-stone-800 mt-auto">
+      <div className="p-4 border-t border-stone-800 mt-auto space-y-2">
         <Link href="/" target="_blank" className="flex justify-center w-full px-4 py-3 font-semibold text-sm border border-stone-700 rounded-xl hover:bg-stone-800 transition-colors text-stone-300 hover:text-white items-center gap-2">
-          ↗ View Live Website
+          ↗ View Live Site
         </Link>
+        <button 
+          onClick={handleLogout}
+          className="flex justify-center w-full px-4 py-3 font-semibold text-sm bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500/20 transition-colors items-center gap-2"
+        >
+          <LogOut className="h-4 w-4" /> Sign Out
+        </button>
       </div>
     </>
   );

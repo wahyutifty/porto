@@ -38,9 +38,19 @@ export const translations = {
     portfolio_heading_2: "Works.",
     portfolio_desc: "Carefully curated projects demonstrating strategy, design, and motion.",
     portfolio_entries: "Entries",
-    portfolio_empty_title: "Featured Work.",
-    portfolio_empty_desc: "No works yet. Add via Admin → Portfolio.",
+    portfolio_empty_title: "Featured Works.",
+    portfolio_empty_desc: "No featured cases yet. Add them via Admin Dashboard.",
     portfolio_view_detail: "View Detail",
+    portfolio_click_play: "Click to play film",
+
+    // Testimonials
+    testi_label: "Success Stories",
+    testi_heading: "What Clients\nAre Saying.",
+
+    // FAQ
+    faq_label: "Inquiries",
+    faq_heading: "Frequently\nAsked.",
+    faq_desc: "Find answers to the most common questions about my creative process and collaboration models.",
 
     // Skills
     skills_heading: "Core Competencies",
@@ -139,21 +149,23 @@ const LangContext = createContext<LangContextType>({
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
-  // Persist ke localStorage
+  // Force set "en" to local storage auto-translate
   useEffect(() => {
-    const saved = localStorage.getItem("lang") as Lang | null;
-    if (saved === "en" || saved === "id") setLangState(saved);
+    localStorage.setItem("lang", "en");
+    setLangState("en");
   }, []);
 
   const setLang = (l: Lang) => {
-    setLangState(l);
-    localStorage.setItem("lang", l);
+    // We lock it to EN for international purpose
+    setLangState("en");
+    localStorage.setItem("lang", "en");
   };
 
-  const t = (key: TranslationKey): string => translations[lang][key];
+  // Always use English regardless
+  const t = (key: TranslationKey): string => translations.en[key];
 
   return (
-    <LangContext.Provider value={{ lang, setLang, t }}>
+    <LangContext.Provider value={{ lang: "en", setLang, t }}>
       {children}
     </LangContext.Provider>
   );

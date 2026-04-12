@@ -43,6 +43,9 @@ export const metadata: Metadata = {
   },
 };
 
+import { SmoothScrollWrapper } from "@/components/smooth-scroll-wrapper";
+import { CustomCursor } from "@/components/custom-cursor";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -60,7 +63,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <LangProvider>
-            {children}
+            <CustomCursor />
+            <SmoothScrollWrapper>
+              {children}
+            </SmoothScrollWrapper>
           </LangProvider>
         </ThemeProvider>
       </body>

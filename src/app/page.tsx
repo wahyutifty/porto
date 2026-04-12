@@ -9,6 +9,9 @@ import { PricingSection } from "@/components/pricing-section";
 import { Footer } from "@/components/footer";
 import { FloatingWhatsapp } from "@/components/floating-whatsapp";
 
+import { TestimonialsSection } from "@/components/testimonials";
+import { FaqSection } from "@/components/faq-section";
+
 export default function Home() {
   return (
     <main className="min-h-screen selection:bg-accent selection:text-black">
@@ -19,7 +22,9 @@ export default function Home() {
       <ResumeSection />
       <PortfolioStack />
       <ServicePills />
+      <TestimonialsSection />
       <PricingSection />
+      <FaqSection />
       <Footer />
       <FloatingWhatsapp />
     </main>
